@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patagonia-2026-v16';
+const CACHE_NAME = 'patagonia-2026-v17';
 const ASSETS = [
   './',
   './index.html',
@@ -48,7 +48,17 @@ const ASSETS = [
   './photos/torres-stop3-laguna-azul.jpg',
   './photos/torres-stop7-salto-grande.jpg',
   './photos/torres-stop8-hosteria-pehoe.jpg',
-  './photos/torres-stop9-lago-grey.jpg'
+  './photos/torres-stop9-lago-grey.jpg',
+  './photos/natales-muelle-historico.jpg',
+  './photos/natales-costanera.jpg',
+  './photos/el-chalten-povoado.jpg',
+  './photos/el-calafate-laguna-nimez.jpg',
+  './photos/el-calafate-centro.jpg',
+  './photos/el-calafate-glaciarium.jpg',
+  './photos/punta-arenas-zona-franca.jpg',
+  './photos/punta-arenas-cerro-cruz.jpg',
+  './photos/punta-arenas-plaza-munoz.jpg',
+  './photos/punta-arenas-cemiterio.jpg'
 ];
 
 self.addEventListener('install', (event) => {
