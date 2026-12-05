@@ -1,10 +1,18 @@
-const CACHE_NAME = 'patagonia-2026-v2';
+const CACHE_NAME = 'patagonia-2026-v3';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './data/guide.enc.json',
+  './data/hotel-ultima-esperanza-26-29.enc.json',
+  './data/hotel-la-estepa-29-31.enc.json',
+  './data/hotel-isla-rey-jorge-02-03.enc.json',
   './data/voucher-balmaceda-27-12.enc.json',
+  './data/voucher-safari-azul-30-12.enc.json',
+  './data/voucher-minitrekking2-30-12.enc.json',
+  './data/voucher-minitrekking2-oficial-784722.enc.json',
+  './data/email-pedido-nomes-784722.enc.json',
+  './data/email-confirmacao-nomes-784722.enc.json',
   './maps/map-01.jpg',
   './maps/map-02.jpg',
   './maps/map-03.jpg',
@@ -16,7 +24,11 @@ const ASSETS = [
   './maps/map-09.jpg',
   './maps/map-10.jpg',
   './maps/map-11.jpg',
-  './maps/map-12.jpg'
+  './maps/map-12.jpg',
+  './photos/perito-moreno-wall.jpg',
+  './photos/perito-moreno-trekking.jpg',
+  './photos/el-calafate-lago.jpg',
+  './photos/el-chalten-fitz-roy.jpg'
 ];
 
 self.addEventListener('install', (event) => {
