@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patagonia-2026-v17';
+const CACHE_NAME = 'patagonia-2026-v18';
 const ASSETS = [
   './',
   './index.html',
@@ -52,6 +52,7 @@ const ASSETS = [
   './photos/natales-muelle-historico.jpg',
   './photos/natales-costanera.jpg',
   './photos/el-chalten-povoado.jpg',
+  './photos/el-chalten-placa-entrada.jpg',
   './photos/el-calafate-laguna-nimez.jpg',
   './photos/el-calafate-centro.jpg',
   './photos/el-calafate-glaciarium.jpg',
