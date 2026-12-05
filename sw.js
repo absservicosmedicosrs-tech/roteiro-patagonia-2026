@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patagonia-2026-v13';
+const CACHE_NAME = 'patagonia-2026-v14';
 const ASSETS = [
   './',
   './index.html',
@@ -43,7 +43,11 @@ const ASSETS = [
   './photos/laguna-sofia-1.jpg',
   './photos/cueva-del-milodon.jpg',
   './photos/glaciar-balmaceda.jpg',
-  './photos/glaciar-serrano.jpg'
+  './photos/glaciar-serrano.jpg',
+  './photos/torres-stop3-laguna-azul.jpg',
+  './photos/torres-stop7-salto-grande.jpg',
+  './photos/torres-stop8-hosteria-pehoe.jpg',
+  './photos/torres-stop9-lago-grey.jpg'
 ];
 
 self.addEventListener('install', (event) => {
