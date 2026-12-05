@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patagonia-2026-v9';
+const CACHE_NAME = 'patagonia-2026-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -61,16 +61,19 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const isDocument = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
+  const isEncData = new URL(req.url).pathname.endsWith('.enc.json');
 
-  if (isDocument) {
+  if (isDocument || isEncData) {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
           return res;
         })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+        .catch(() => caches.match(req).then((hit) => hit || (isDocument ? caches.match('./index.html') : undefined)))
     );
     return;
   }

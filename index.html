@@ -287,6 +287,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding:12px 0 24px}
 .lb-close{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;padding:7px 14px;border-radius:999px;font-weight:700;cursor:pointer;text-decoration:none;font-size:13px}
 .lb-stage{flex:1;overflow:auto;display:grid;place-items:center}
 .lb-stage svg,.lb-stage img{max-height:85vh;max-width:100%;width:auto;height:auto;border-radius:12px;object-fit:contain}
+.lb-stage iframe{width:min(1040px,100%);height:82vh;border:0;border-radius:12px;background:#fff;box-shadow:0 12px 36px rgba(0,0,0,.45)}
 </style>
 </head>
 <body>
@@ -328,6 +329,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding:12px 0 24px}
   <div class="lb-bar">
     <b id="lb-title">Visualização</b>
     <div class="lb-actions">
+      <a id="lb-open" class="lb-close" hidden target="_blank" rel="noopener">↗ Nova aba</a>
       <a id="lb-dl" class="lb-close" hidden download>⬇ Baixar</a>
       <button type="button" class="lb-close" id="lb-close">✕ Fechar</button>
     </div>
@@ -418,10 +420,12 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding:12px 0 24px}
   const lb = document.getElementById('lightbox');
   const lbStage = document.getElementById('lb-stage');
   const lbTitle = document.getElementById('lb-title');
+  const lbOpen = document.getElementById('lb-open');
   const lbDl = document.getElementById('lb-dl');
   function closeLb() {
     lb.hidden = true;
     lbStage.innerHTML = '';
+    lbOpen.hidden = true;
     lbDl.hidden = true;
     document.body.style.overflow = '';
     if (activeBlobUrl) { URL.revokeObjectURL(activeBlobUrl); activeBlobUrl = null; }
@@ -579,6 +583,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding:12px 0 24px}
         const svg = box.querySelector('svg');
         if (!svg) return;
         lbTitle.textContent = svg.getAttribute('aria-label') || 'Mapa';
+        lbOpen.hidden = true;
         lbDl.hidden = true;
         lbStage.innerHTML = '';
         lbStage.appendChild(svg.cloneNode(true));
@@ -591,6 +596,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding:12px 0 24px}
         const img = card.querySelector('img');
         if (!img) return;
         lbTitle.textContent = card.getAttribute('data-caption') || img.alt || 'Foto';
+        lbOpen.hidden = true;
         lbDl.hidden = true;
         lbStage.innerHTML = '';
         const clone = document.createElement('img');
@@ -619,34 +625,34 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding:12px 0 24px}
           const blob = new Blob([bytes], { type: mime });
           const blobUrl = URL.createObjectURL(blob);
 
+          if (activeBlobUrl) URL.revokeObjectURL(activeBlobUrl);
+          activeBlobUrl = blobUrl;
+          lbTitle.textContent = origText.replace(/^[^\wÀ-ÿ]+/, '').trim() || fname;
+          lbOpen.href = blobUrl;
+          lbOpen.hidden = false;
+          lbDl.href = blobUrl;
+          lbDl.download = fname;
+          lbDl.hidden = false;
+          lbStage.innerHTML = '';
+
           if (mime.startsWith('image/')) {
-            if (activeBlobUrl) URL.revokeObjectURL(activeBlobUrl);
-            activeBlobUrl = blobUrl;
-            lbTitle.textContent = origText.replace(/^[^\wÀ-ÿ]+/, '').trim() || fname;
-            lbDl.href = blobUrl;
-            lbDl.download = fname;
-            lbDl.hidden = false;
-            lbStage.innerHTML = '';
             const im = document.createElement('img');
             im.src = blobUrl;
             im.alt = fname;
             lbStage.appendChild(im);
-            lb.hidden = false;
-            document.body.style.overflow = 'hidden';
           } else {
-            const win = window.open(blobUrl, '_blank', 'noopener');
-            if (!win) {
-              const a = document.createElement('a');
-              a.href = blobUrl;
-              a.download = fname;
-              document.body.appendChild(a);
-              a.click();
-              a.remove();
-            }
-            setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+            const ifr = document.createElement('iframe');
+            ifr.src = blobUrl;
+            ifr.title = fname;
+            lbStage.appendChild(ifr);
           }
-        } catch (_) {
-          alert('Não foi possível abrir o documento. Verifique se o site foi carregado ao menos uma vez com internet.');
+          lb.hidden = false;
+          document.body.style.overflow = 'hidden';
+        } catch (err) {
+          const msg = err && err.message === 'AUTH_FAILED'
+            ? 'Sessão desatualizada. Clique em "Sair" no topo e faça login novamente para abrir os PDFs.'
+            : 'Não foi possível abrir o documento. Verifique se o site foi carregado ao menos uma vez com internet.';
+          alert(msg);
         } finally {
           link.textContent = origText;
         }
