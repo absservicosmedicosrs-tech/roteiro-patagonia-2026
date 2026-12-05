@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patagonia-2026-v4';
+const CACHE_NAME = 'patagonia-2026-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -28,7 +28,11 @@ const ASSETS = [
   './photos/perito-moreno-wall.jpg',
   './photos/perito-moreno-trekking.jpg',
   './photos/el-calafate-lago.jpg',
-  './photos/el-chalten-fitz-roy.jpg'
+  './photos/el-chalten-fitz-roy.jpg',
+  './photos/torres-laguna-azul.jpg',
+  './photos/torres-cuernos-pehoe.jpg',
+  './photos/torres-salto-grande.jpg',
+  './photos/torres-lago-grey.jpg'
 ];
 
 self.addEventListener('install', (event) => {
