@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patagonia-2026-v6';
+const CACHE_NAME = 'patagonia-2026-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -32,7 +32,14 @@ const ASSETS = [
   './photos/torres-laguna-azul.jpg',
   './photos/torres-cuernos-pehoe.jpg',
   './photos/torres-salto-grande.jpg',
-  './photos/torres-lago-grey.jpg'
+  './photos/torres-lago-grey.jpg',
+  './photos/torres-lago-sarmiento.jpg',
+  './photos/torres-cascada-paine.jpg',
+  './photos/torres-laguna-amarga.jpg',
+  './photos/torres-mirador-nordenskjold.jpg',
+  './photos/torres-pudeto.jpg',
+  './photos/torres-ponte-weber.jpg',
+  './photos/torres-rio-serrano.jpg'
 ];
 
 self.addEventListener('install', (event) => {
