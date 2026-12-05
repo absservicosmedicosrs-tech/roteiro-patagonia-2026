@@ -1,0 +1,10 @@
+{
+  "name": "Expedição Patagônia 2026",
+  "short_name": "Patagônia 2026",
+  "description": "Guia e roteiro oficial da Expedição Patagônia 2026",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F1F4F3",
+  "theme_color": "#16698A",
+  "lang": "pt-BR"
+}
