@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patagonia-2026-v14';
+const CACHE_NAME = 'patagonia-2026-v15';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './data/guide.enc.json',
   './data/hotel-ultima-esperanza-26-29.enc.json',
   './data/hotel-la-estepa-29-31.enc.json',
+  './data/hotel-casa-do-fiorde-31-02.enc.json',
   './data/hotel-isla-rey-jorge-02-03.enc.json',
   './data/voucher-balmaceda-27-12.enc.json',
   './data/voucher-safari-azul-30-12.enc.json',
