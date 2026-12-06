@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patagonia-2026-v20';
+const CACHE_NAME = 'patagonia-2026-v21';
 const ASSETS = [
   './',
   './index.html',
@@ -15,6 +15,7 @@ const ASSETS = [
   './data/email-pedido-nomes-784722.enc.json',
   './data/email-confirmacao-nomes-784722.enc.json',
   './data/mapa-oficial-torres-del-paine.enc.json',
+  './data/ingressos-torres-del-paine-28-12.enc.json',
   './maps/map-01.jpg',
   './maps/map-02.jpg',
   './maps/map-03.jpg',
