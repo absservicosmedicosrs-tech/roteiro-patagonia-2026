@@ -1,9 +1,12 @@
-const CACHE_NAME = 'patagonia-2026-v31';
-const ASSETS = [
+const CACHE_NAME = 'patagonia-2026-v32';
+const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './data/guide.enc.json',
+  './icon.svg',
+  './data/guide.enc.json'
+];
+const EXTRA_ASSETS = [
   './data/hotel-ultima-esperanza-26-29.enc.json',
   './data/hotel-la-estepa-29-31.enc.json',
   './data/hotel-casa-do-fiorde-31-02.enc.json',
@@ -91,9 +94,29 @@ const ASSETS = [
   './photos/punta-arenas-cemiterio.jpg'
 ];
 
+function fetchWithTimeout(req, ms) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms);
+  return fetch(req, { signal: ctrl.signal }).finally(() => clearTimeout(id));
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(CORE_ASSETS);
+      // Cache remaining 86 encrypted docs & photos in resilient batches so 1 slow file never aborts SW install
+      const batchSize = 8;
+      for (let i = 0; i < EXTRA_ASSETS.length; i += batchSize) {
+        const slice = EXTRA_ASSETS.slice(i, i + batchSize);
+        await Promise.allSettled(slice.map(async (url) => {
+          const hit = await cache.match(url);
+          if (hit) return;
+          const res = await fetch(url);
+          if (res && res.status === 200) await cache.put(url, res);
+        }));
+      }
+      await self.skipWaiting();
+    })
   );
 });
 
@@ -109,12 +132,16 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
-  const isDocument = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
-  const isEncData = new URL(req.url).pathname.endsWith('.enc.json');
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
 
-  if (isDocument || isEncData) {
+  const isDocument = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
+  const isGuideJson = url.pathname.endsWith('/guide.enc.json');
+
+  // Network-first with 3.5s lie-fi timeout for HTML shell and guide.enc.json (so weak 3G in Patagonia never hangs!)
+  if (isDocument || isGuideJson) {
     event.respondWith(
-      fetch(req)
+      fetchWithTimeout(req, 3500)
         .then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();
@@ -127,10 +154,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Cache-first for encrypted vouchers/docs, maps, icons and photos (instant offline opening at park gates!)
   event.respondWith(
     caches.match(req).then((hit) => {
       if (hit) return hit;
-      return fetch(req).then((res) => {
+      return fetchWithTimeout(req, 8000).then((res) => {
         if (res && res.status === 200 && res.type === 'basic') {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));

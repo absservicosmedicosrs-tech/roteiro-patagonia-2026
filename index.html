@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Expedição Patagônia 2026</title>
 <meta name="theme-color" content="#0B2E3D">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -288,6 +290,33 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding:12px 0 24px}
 .lb-stage{flex:1;overflow:auto;display:grid;place-items:center}
 .lb-stage svg,.lb-stage img{max-height:85vh;max-width:100%;width:auto;height:auto;border-radius:12px;object-fit:contain}
 .lb-stage iframe{width:min(1040px,100%);height:82vh;border:0;border-radius:12px;background:#fff;box-shadow:0 12px 36px rgba(0,0,0,.45)}
+.lb-close.primary{background:linear-gradient(135deg,#0E6B8A,#1789AD);border-color:rgba(255,255,255,.4)}
+
+/* Driver Turn-by-Turn Cards & GPS Controls */
+.alt-op{background:var(--card-alt);border:1px solid var(--rule);border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;gap:6px}
+.drv-grid{display:flex;flex-direction:column;gap:12px}
+.drv-card{background:var(--card-alt);border:1px solid var(--rule);border-left:4.5px solid var(--glacier);border-radius:14px;padding:15px 16px;display:flex;flex-direction:column;gap:9px}
+.drv-card.alt1{border-left-color:var(--steppe)}
+.drv-card.alt2{border-left-color:var(--alert)}
+.drv-card.ok{border-left-color:var(--ok)}
+.drv-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px}
+.drv-head b{font-family:var(--f-display);font-size:16.5px;font-weight:800;color:var(--ink);line-height:1.25}
+.drv-km{font-family:var(--f-mono);font-size:11.5px;font-weight:600;color:var(--muted);background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.drv-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;font-size:14px;line-height:1.55;color:var(--ink)}
+.drv-steps li::marker{color:var(--glacier);font-weight:700;font-family:var(--f-mono)}
+.rtag{display:inline-block;font-family:var(--f-mono);font-weight:700;font-size:11px;letter-spacing:.03em;padding:1px 6px;border-radius:5px;border:1.5px solid var(--glacier);color:var(--glacier);background:var(--glacier-soft);white-space:nowrap}
+.rtag.ar{border-color:var(--steppe);color:var(--steppe);background:var(--steppe-soft)}
+.pstop{display:inline-flex;align-items:center;gap:4px;font-family:var(--f-display);font-weight:800;font-size:12px;text-decoration:none;background:linear-gradient(135deg,#F2C14E,#DF9B1F);color:#14222B;padding:2px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.pstop:hover{filter:brightness(1.06)}
+.gps{font-family:var(--f-mono);font-size:11.5px;background:var(--card);border:1px solid var(--rule);padding:2px 6px;border-radius:5px;color:var(--glacier);white-space:nowrap;cursor:pointer;user-select:all}
+.gps:hover{border-color:var(--glacier)}
+.drv-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.gps-btn{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;text-decoration:none;background:linear-gradient(135deg,#0E6B8A,#1789AD);color:#FFFFFF;padding:9px 14px;border-radius:10px;box-shadow:0 4px 12px rgba(14,107,138,.25)}
+.gps-btn:hover{filter:brightness(1.08)}
+.gps-sub{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;text-decoration:none;background:var(--glacier-soft);color:var(--glacier);padding:8px 12px;border-radius:10px}
+.gps-sub:hover{filter:brightness(.96)}
+.spot-flash{animation:spotPulse 2.2s ease}
+@keyframes spotPulse{0%,25%{box-shadow:0 0 0 4px #F2C14E,var(--shadow-lg)}100%{box-shadow:var(--shadow)}}
 </style>
 </head>
 <body>
@@ -456,9 +485,60 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding:12px 0 24px}
     }
 
     const start = new Date('2026-12-25T11:30:00-03:00');
-    const diffDays = Math.ceil((start - new Date()) / 86400000);
+    const end = new Date('2027-01-03T20:00:00-03:00');
+    const now = new Date();
+    const diffDays = Math.ceil((start - now) / 86400000);
     const cdEl = document.getElementById('trip-countdown');
-    if (cdEl && diffDays > 0) cdEl.textContent = `Faltam ${diffDays} dias · 25 dez 2026 → 03 jan 2027`;
+    if (cdEl) {
+      if (diffDays > 1) cdEl.textContent = `Faltam ${diffDays} dias · 25 dez 2026 → 03 jan 2027`;
+      else if (diffDays === 1) cdEl.textContent = `É amanhã! · Embarque 25/12 às 11:30`;
+      else if (now <= end) {
+        const tripDay = Math.max(1, Math.min(10, Math.floor((now - new Date('2026-12-25T00:00:00-03:00')) / 86400000) + 1));
+        cdEl.textContent = `Em viagem · Dia ${tripDay} de 10`;
+      }
+    }
+
+    // Live Offline Readiness Indicator & 1-Tap Pre-Downloader
+    const offBadge = document.getElementById('app-offline-badge');
+    const docLinks = Array.from(document.querySelectorAll('[data-enc-doc]')).map(a => './' + a.getAttribute('data-enc-doc').replace(/^\.\//, ''));
+    const uniqueDocs = Array.from(new Set(['./data/guide.enc.json', ...docLinks]));
+    async function checkOfflineDocs(forceDownload) {
+      if (!('caches' in window) || !offBadge) return;
+      try {
+        if (forceDownload) {
+          offBadge.textContent = '⏳ Salvando offline...';
+          const cache = await caches.open('patagonia-2026-v32');
+          let okCount = 0;
+          for (const u of uniqueDocs) {
+            let hit = await caches.match(u);
+            if (!hit) {
+              try {
+                const r = await fetch(u);
+                if (r && r.status === 200) { await cache.put(u, r); hit = true; }
+              } catch (_) {}
+            }
+            if (hit) okCount++;
+            offBadge.textContent = `⏳ Offline ${okCount}/${uniqueDocs.length}`;
+          }
+        }
+        let cached = 0;
+        for (const u of uniqueDocs) {
+          if (await caches.match(u)) cached++;
+        }
+        if (cached >= uniqueDocs.length) {
+          offBadge.textContent = `✅ 100% Offline (${cached} docs)`;
+          offBadge.style.cursor = 'default';
+        } else {
+          offBadge.textContent = `⬇️ Baixar Offline (${cached}/${uniqueDocs.length})`;
+          offBadge.style.cursor = 'pointer';
+          offBadge.title = 'Toque para garantir todos os vouchers e documentos salvos offline neste aparelho';
+        }
+      } catch (_) {}
+    }
+    if (offBadge) {
+      offBadge.addEventListener('click', () => checkOfflineDocs(true));
+      setTimeout(() => checkOfflineDocs(false), 1200);
+    }
 
     const stage = document.getElementById('content-stage');
     const sections = Array.from(stage.children).filter(el => el.tagName === 'SECTION');
@@ -545,6 +625,8 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding:12px 0 24px}
             articles.forEach(a => a.hidden = false);
           } else if (currentDay === 'atencao') {
             sec.hidden = (sec.id !== 'atencao');
+          } else if (currentDay === 'mercados') {
+            sec.hidden = (sec.id !== 'mercados');
           } else {
             if (articles.length) {
               sec.hidden = false;
@@ -592,7 +674,8 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding:12px 0 24px}
       });
     });
     document.querySelectorAll('.photo-card').forEach((card) => {
-      card.addEventListener('click', () => {
+      card.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('a')) return;
         const img = card.querySelector('img');
         if (!img) return;
         lbTitle.textContent = card.getAttribute('data-caption') || img.alt || 'Foto';
@@ -605,6 +688,56 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding:12px 0 24px}
         lbStage.appendChild(clone);
         lb.hidden = false;
         document.body.style.overflow = 'hidden';
+      });
+    });
+
+    // 1-Tap Copy for Offline GPS Coordinates
+    document.querySelectorAll('code.gps').forEach((el) => {
+      el.title = 'Toque para copiar coordenada GPS';
+      el.addEventListener('click', async () => {
+        const coord = el.dataset.coord || el.textContent.trim();
+        el.dataset.coord = coord;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(coord);
+            el.textContent = '📋 Copiado: ' + coord;
+            setTimeout(() => { el.textContent = coord; }, 1600);
+          }
+        } catch (_) {}
+      });
+    });
+
+    // Smart Cross-Tab Internal Anchor Navigation (#p1..#p11, #paine, #mercados, #d26..#d02, etc.)
+    document.getElementById('app-root').addEventListener('click', (e) => {
+      const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (!a || a.hasAttribute('data-enc-doc') || a.id === 'go-home') return;
+      const hash = a.getAttribute('href').slice(1);
+      if (!hash) return;
+      const target = document.getElementById(hash);
+      if (!target) return;
+      e.preventDefault();
+      if (searchInput.value) searchInput.value = '';
+      const parentSec = target.closest('section[data-tab-group]') || (target.dataset && target.dataset.tabGroup ? target : null);
+      if (parentSec && parentSec.dataset.tabGroup) {
+        currentTab = parentSec.dataset.tabGroup;
+        document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === currentTab));
+      }
+      if (currentTab === 'roteiro') {
+        const dayArt = target.closest('article.day');
+        if (dayArt && currentDay !== 'all' && currentDay !== dayArt.id) {
+          currentDay = 'all';
+          document.querySelectorAll('.df-btn').forEach(b => b.classList.toggle('active', b.dataset.day === 'all'));
+        } else if (!dayArt && currentDay !== 'all' && currentDay !== parentSec?.id) {
+          currentDay = 'all';
+          document.querySelectorAll('.df-btn').forEach(b => b.classList.toggle('active', b.dataset.day === 'all'));
+        }
+      }
+      applyView();
+      requestAnimationFrame(() => {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        target.classList.remove('spot-flash');
+        void target.offsetWidth;
+        target.classList.add('spot-flash');
       });
     });
 
@@ -629,6 +762,8 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding:12px 0 24px}
           activeBlobUrl = blobUrl;
           lbTitle.textContent = origText.replace(/^[^\wÀ-ÿ]+/, '').trim() || fname;
           lbOpen.href = blobUrl;
+          lbOpen.textContent = mime === 'application/pdf' ? '↗ Abrir todas as págs.' : '↗ Nova aba';
+          lbOpen.classList.toggle('primary', mime === 'application/pdf');
           lbOpen.hidden = false;
           lbDl.href = blobUrl;
           lbDl.download = fname;
