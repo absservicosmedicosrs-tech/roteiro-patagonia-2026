@@ -520,7 +520,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding:12px 0 24px}
         if (forceDownload) {
           offBadge.textContent = '⏳ Salvando offline...';
           const keys = await caches.keys();
-          const activeCacheName = keys.find(k => k.startsWith('patagonia-2026-')) || 'patagonia-2026-v33';
+          const activeCacheName = keys.find(k => k.startsWith('patagonia-2026-')) || 'patagonia-2026-v35';
           const cache = await caches.open(activeCacheName);
           let okCount = 0;
           for (const u of uniqueAllOffline) {
@@ -840,7 +840,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding:12px 0 24px}
   let cachedGuidePayload = null;
   async function loadGuidePayload() {
     if (cachedGuidePayload) return cachedGuidePayload;
-    const res = await fetch(GUIDE_URL);
+    const res = await fetch(GUIDE_URL, { cache: 'no-cache' });
     if (!res.ok) throw new Error('FETCH_FAILED');
     cachedGuidePayload = await res.json();
     return cachedGuidePayload;
@@ -893,7 +893,8 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding:12px 0 24px}
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').then(() => {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+        reg.update().catch(() => {});
         const st = document.getElementById('offline-status');
         if (st) st.textContent = 'Modo offline ativado';
       }).catch(() => {});

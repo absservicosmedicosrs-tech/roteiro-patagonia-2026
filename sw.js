@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patagonia-2026-v34';
+const CACHE_NAME = 'patagonia-2026-v35';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -94,16 +94,21 @@ const EXTRA_ASSETS = [
   './photos/punta-arenas-cemiterio.jpg'
 ];
 
-function fetchWithTimeout(req, ms) {
+function fetchWithTimeout(req, ms, extraOpts) {
   const ctrl = new AbortController();
   const id = setTimeout(() => ctrl.abort(), ms);
-  return fetch(req, { signal: ctrl.signal }).finally(() => clearTimeout(id));
+  const target = (extraOpts && typeof req !== 'string') ? req.url : req;
+  return fetch(target, Object.assign({}, extraOpts || {}, { signal: ctrl.signal })).finally(() => clearTimeout(id));
 }
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(CORE_ASSETS);
+      await Promise.all(CORE_ASSETS.map(async (u) => {
+        const res = await fetch(u, { cache: 'no-cache' });
+        if (!res || res.status !== 200) throw new Error('CORE_FETCH_FAILED:' + u);
+        await cache.put(u, res);
+      }));
       // Cache remaining 86 encrypted docs & photos in resilient batches so 1 slow file never aborts SW install
       const batchSize = 8;
       for (let i = 0; i < EXTRA_ASSETS.length; i += batchSize) {
@@ -138,10 +143,10 @@ self.addEventListener('fetch', (event) => {
   const isDocument = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   const isGuideJson = url.pathname.endsWith('/guide.enc.json');
 
-  // Network-first with 3.5s lie-fi timeout for HTML shell and guide.enc.json (so weak 3G in Patagonia never hangs!)
+  // Network-first with 3.5s lie-fi timeout + HTTP cache revalidation for HTML shell and guide.enc.json (so updates appear immediately and weak 3G in Patagonia never hangs!)
   if (isDocument || isGuideJson) {
     event.respondWith(
-      fetchWithTimeout(req, 3500)
+      fetchWithTimeout(req, 3500, { cache: 'no-cache' })
         .then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();
