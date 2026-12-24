@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patagonia-2026-v35';
+const CACHE_NAME = 'patagonia-2026-v36';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -91,7 +91,22 @@ const EXTRA_ASSETS = [
   './photos/punta-arenas-zona-franca.jpg',
   './photos/punta-arenas-cerro-cruz.jpg',
   './photos/punta-arenas-plaza-munoz.jpg',
-  './photos/punta-arenas-cemiterio.jpg'
+  './photos/punta-arenas-cemiterio.jpg',
+  './photos/vinho-01-sibaris.jpg',
+  './photos/vinho-02-castillo-molina.jpg',
+  './photos/vinho-03-misiones-cuvee.jpg',
+  './photos/vinho-04-casillero-privada.jpg',
+  './photos/vinho-05-leyda-reserva.jpg',
+  './photos/vinho-06-santa-ema.jpg',
+  './photos/vinho-07-toro-piedra.jpg',
+  './photos/vinho-08-tarapaca.jpg',
+  './photos/vinho-09-queulat.jpg',
+  './photos/vinho-10-errazuriz-max.jpg',
+  './photos/vinho-11-1865.jpg',
+  './photos/vinho-12-marques-casa-concha.jpg',
+  './photos/vinho-13-perez-cruz.jpg',
+  './photos/vinho-14-montes-alpha.jpg',
+  './photos/vinho-15-ventisquero-grey.jpg'
 ];
 
 function fetchWithTimeout(req, ms, extraOpts) {
