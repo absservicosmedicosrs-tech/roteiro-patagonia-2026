@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patagonia-2026-v41';
+const CACHE_NAME = 'patagonia-2026-v42';
 const CORE_ASSETS = [
   './',
   './index.html',
